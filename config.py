@@ -1,0 +1,14 @@
+"""Parâmetros padrão do ambiente e das simulações."""
+
+LARGURA = ALTURA = 100
+INICIO_PADRAO = (5, 5)
+OBJETIVO_PADRAO = (95, 95)
+SEED_PADRAO = 101  # Provisória, até a divulgação da seed oficial do grupo.
+OBSTACULOS_PADRAO = 10
+DIMENSAO_MINIMA = 8
+DIMENSAO_MAXIMA = 20
+AMOSTRAS_PADRAO = 100
+VIZINHOS_PADRAO = 5
+RESOLUCAO_GRADE = 1
+MAX_TENTATIVAS_MAPA = 30
+AMOSTRAS_EXPERIMENTOS = (50, 100, 200, 500)
