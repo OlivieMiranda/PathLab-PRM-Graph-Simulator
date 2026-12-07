@@ -2,7 +2,7 @@ from math import dist
 
 import pytest
 
-from buscas import bfs, calcular_distancia, dfs, reconstruir_caminho
+from buscas import bfs, calcular_distancia, dfs, dijkstra, reconstruir_caminho
 from grafo import Grafo
 
 
@@ -39,7 +39,24 @@ def test_bfs_distingue_descobertos_de_processados(grafo):
     assert resultado.predecessores == {0: None, 1: 0, 2: 0}
 
 
-@pytest.mark.parametrize("buscar", [bfs, dfs])
+def test_dijkstra_melhora_a_rota_ate_um_destino_ja_descoberto():
+    rede = Grafo()
+    for ponto in ((0, 0), (3, 4), (1, 0), (5.5, 0), (6, 0)):
+        rede.adicionar_vertice(ponto)
+    for a, b in ((0, 1), (1, 4), (0, 2), (2, 3), (3, 4)):
+        rede.adicionar_aresta(a, b)
+
+    largura = bfs(rede, 0, 4)
+    menor_distancia = dijkstra(rede, 0, 4)
+
+    assert largura.caminho == (0, 1, 4) and largura.distancia == 10
+    assert menor_distancia.caminho == (0, 2, 3, 4)
+    assert menor_distancia.distancia == 6 and menor_distancia.arestas_caminho == 3
+    assert menor_distancia.ordem_visita == (0, 2, 1, 3, 4)
+    assert menor_distancia.predecessores[4] == 3
+
+
+@pytest.mark.parametrize("buscar", [bfs, dfs, dijkstra])
 def test_busca_desconectada_e_origem_igual_ao_destino(grafo, buscar):
     sem_rota = buscar(grafo, 0, 4)
     assert not sem_rota.sucesso

@@ -3,7 +3,7 @@ import json
 import pytest
 
 import config
-from buscas import bfs, dfs
+from buscas import bfs, dfs, dijkstra
 from experimentos import configuracoes_json, executar_experimentos
 from mapa import Mapa, Obstaculo, gerar_mapa
 from prm import amostrar_pontos, construir_prm
@@ -30,8 +30,10 @@ def test_experimentos_medem_a_mesma_amostragem_e_metricas_das_buscas(monkeypatch
         assert linha.componentes == len(grafo.componentes_conexos())
         assert linha.grau_medio == pytest.approx(2 * linha.arestas / linha.vertices)
         assert linha.tempo_prm_ms >= 0 and linha.tempo_bfs_ms >= 0 and linha.tempo_dfs_ms >= 0
-        assert linha.sucesso_bfs == linha.sucesso_dfs
-        for sigla, busca in (("bfs", bfs), ("dfs", dfs)):
+        assert linha.tempo_dijkstra_ms >= 0
+        assert linha.sucesso_bfs == linha.sucesso_dfs == linha.sucesso_dijkstra
+        assert linha.distancia_dijkstra <= min(linha.distancia_bfs, linha.distancia_dfs) + 1e-9
+        for sigla, busca in (("bfs", bfs), ("dfs", dfs), ("dijkstra", dijkstra)):
             resultado = busca(grafo, 0, 1)
             assert getattr(linha, f"visitados_{sigla}") == resultado.vertices_visitados
             assert getattr(linha, f"vertices_caminho_{sigla}") == resultado.vertices_caminho
@@ -45,7 +47,9 @@ def test_exportacao_de_configuracao_e_metricas_sem_caminho():
     linha = tabela.iloc[0]
     assert linha["componentes"] == 2
     assert not linha["sucesso_bfs"] and not linha["sucesso_dfs"]
+    assert not linha["sucesso_dijkstra"]
     assert tabela["distancia_bfs"].isna().all() and tabela["distancia_dfs"].isna().all()
+    assert tabela["distancia_dijkstra"].isna().all()
     dados = json.loads(configuracoes_json(mapa, 23, 1, tabela["n"].tolist()))
     assert dados["seed"] == 23 and dados["k"] == 1 and dados["valores_n"] == [0]
     assert dados["mapa"]["inicio"] == [1, 1]

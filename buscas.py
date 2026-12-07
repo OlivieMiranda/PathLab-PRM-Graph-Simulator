@@ -1,8 +1,10 @@
-"""BFS com fila, DFS com pilha e métricas coletadas sem renderização."""
+"""BFS, DFS e Dijkstra com métricas coletadas sem renderização."""
 
 from collections import deque
 from collections.abc import Iterator
 from dataclasses import dataclass
+from heapq import heappop, heappush
+from math import inf
 from time import perf_counter
 
 from grafo import Grafo
@@ -111,4 +113,29 @@ def dfs(grafo: Grafo, origem: int, destino: int) -> ResultadoBusca:
             # O vizinho recém-descoberto é visitado imediatamente ao entrar no ramo.
             ordem.append(vizinho)
             pilha.append((vizinho, iter(_vizinhos_ordenados(grafo, vizinho))))
+    return _resultado(grafo, destino, ordem, predecessores, inicio)
+
+
+def dijkstra(grafo: Grafo, origem: int, destino: int) -> ResultadoBusca:
+    """Encontra o caminho de menor distância somando os pesos das arestas."""
+    inicio = perf_counter()
+    grafo.coordenadas(origem)
+    grafo.coordenadas(destino)
+    distancias = {origem: 0.0}
+    predecessores: dict[int, int | None] = {origem: None}
+    fronteira = [(0.0, origem)]
+    ordem = []
+    while fronteira:
+        distancia, atual = heappop(fronteira)
+        if distancia != distancias[atual]:
+            continue  # Uma atualização já colocou uma entrada melhor na fila.
+        ordem.append(atual)
+        if atual == destino:
+            break
+        for vizinho, peso in grafo.vizinhos(atual):
+            alternativa = distancia + peso
+            if alternativa < distancias.get(vizinho, inf):
+                distancias[vizinho] = alternativa
+                predecessores[vizinho] = atual
+                heappush(fronteira, (alternativa, vizinho))
     return _resultado(grafo, destino, ordem, predecessores, inicio)

@@ -8,7 +8,7 @@ from time import perf_counter
 import pandas as pd
 
 import config
-from buscas import ResultadoBusca, bfs, dfs
+from buscas import ResultadoBusca, bfs, dfs, dijkstra
 from mapa import Mapa
 from prm import ID_INICIO, ID_OBJETIVO, amostrar_pontos, construir_prm
 
@@ -39,6 +39,7 @@ def executar_experimentos(
         tempo_prm = perf_counter() - inicio
         resultado_bfs = bfs(grafo, ID_INICIO, ID_OBJETIVO)
         resultado_dfs = dfs(grafo, ID_INICIO, ID_OBJETIVO)
+        resultado_dijkstra = dijkstra(grafo, ID_INICIO, ID_OBJETIVO)
         linhas.append({
             "n": n,
             "vertices": grafo.total_vertices(),
@@ -48,6 +49,7 @@ def executar_experimentos(
             "tempo_prm_ms": tempo_prm * 1000,
             **_metricas_busca("bfs", resultado_bfs),
             **_metricas_busca("dfs", resultado_dfs),
+            **_metricas_busca("dijkstra", resultado_dijkstra),
         })
     return pd.DataFrame(linhas)
 
