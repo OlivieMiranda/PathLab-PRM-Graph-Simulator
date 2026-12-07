@@ -124,7 +124,3 @@ As imagens da configuração oficial, com seed 107, N = 100 e k = 5, estão disp
 - [Caminho da DFS](imagens/caminho_dfs_seed107_n100_k5.png).
 
 Os resultados em CSV e os parâmetros em JSON podem ser exportados pela interface. A pasta `resultados/` está reservada para organizar essas exportações locais.
-
-## Roadmap
-
-- Adicionar animações da exploração e do deslocamento e avaliar publicação online.
