@@ -85,7 +85,9 @@ O projeto usa a biblioteca padrão para os algoritmos e a medição de tempo, St
 ├── resultados/
 │   └── .gitkeep          # Pasta para organizar exportações locais
 ├── docs/
-│   └── metodologia.md
+│   ├── metodologia.md
+│   └── relatorio_pathlab.pdf # Relatório acadêmico com resultados e discussão
+├── imagens/             # Mapa, PRM e caminhos da rodada oficial
 └── tests/
     ├── test_mapa.py
     ├── test_grafo.py
@@ -110,12 +112,19 @@ Arthur Djan
 Jeziel Monteiro
 Oliviê Miranda
 
-## Capturas de tela
+## Relatório e imagens
 
-Espaço reservado para capturas do simulador, da comparação das buscas e dos experimentos com a seed oficial.
+O [relatório acadêmico](docs/relatorio_pathlab.pdf) apresenta a implementação, os experimentos com N = 50, 100, 200 e 500, as tabelas e os gráficos e a discussão dos resultados. Também inclui uma comparação do efeito de k sobre a conectividade do PRM.
+
+As imagens da configuração oficial, com seed 107, N = 100 e k = 5, estão disponíveis em:
+
+- [Mapa gerado](imagens/mapa_seed107.png).
+- [PRM construído](imagens/prm_seed107_n100_k5.png).
+- [Caminho da BFS](imagens/caminho_bfs_seed107_n100_k5.png).
+- [Caminho da DFS](imagens/caminho_dfs_seed107_n100_k5.png).
+
+Os resultados em CSV e os parâmetros em JSON podem ser exportados pela interface. A pasta `resultados/` está reservada para organizar essas exportações locais.
 
 ## Roadmap
 
-- Salvar os resultados da rodada acadêmica de experimentos.
-- Analisar os resultados e preparar o relatório acadêmico.
 - Adicionar animações da exploração e do deslocamento e avaliar publicação online.
