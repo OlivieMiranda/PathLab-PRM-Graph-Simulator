@@ -14,14 +14,12 @@ from editor_mapa import CHAVE_EDITOR, exibir_editor_mapa
 from experimentos import configuracoes_json, executar_experimentos
 from mapa import Mapa, MapaInvalido, Obstaculo, Ponto, gerar_mapa, validar_mapa
 from prm import ID_INICIO, ID_OBJETIVO, amostrar_pontos, construir_prm
+from tutorial import COMPARACAO, EXPERIMENTOS, SIMULADOR, exibir_tutorial, iniciar_tutorial
 from visualizacao import (
     BFS, DFS, DIJKSTRA, INICIO, VERTICE, Camadas, figura_comparacao, figura_mapa,
     grafico_buscas, grafico_evolucao, png,
 )
 
-SIMULADOR = "Simulador"
-COMPARACAO = "Comparação"
-EXPERIMENTOS = "Experimentos"
 SOBRE = "Sobre o projeto"
 
 ROTULOS_BUSCAS = {"bfs": "BFS", "dfs": "DFS", "dijkstra": "Dijkstra"}
@@ -412,7 +410,7 @@ def pagina_simulador(parametros: Parametros) -> None:
 
 
 def pagina_comparacao() -> None:
-    st.subheader("Comparação de algoritmos")
+    st.container(key="comparacao-titulo").subheader("Comparação de algoritmos")
     estado = st.session_state
     resultado_bfs, resultado_dfs = estado.bfs, estado.dfs
     if resultado_bfs is None or resultado_dfs is None:
@@ -443,7 +441,7 @@ def pagina_comparacao() -> None:
                 f"{resultado.distancia:.2f}" if resultado.distancia is not None else "—",
                 f"{resultado.tempo * 1000:.4f}"]
 
-    st.table(
+    st.container(key="metricas-buscas").table(
         pd.DataFrame({"Métrica": rotulos, **{nome: valores(resultado) for nome, resultado in resultados.items()}}),
         alt="Compare o número de arestas, a distância total e o tempo de cada busca.",
     )
@@ -479,7 +477,7 @@ def pagina_comparacao() -> None:
 
 
 def pagina_experimentos(parametros: Parametros) -> None:
-    st.subheader("Experimentos de amostragem")
+    st.container(key="experimentos-titulo").subheader("Experimentos de amostragem")
     st.write("Compare N = 50, 100, 200 e 500 com o mesmo mapa, as mesmas posições, a mesma seed e o mesmo k. "
              "Cada execução usa um prefixo do mesmo conjunto de amostras.")
     estado = st.session_state
@@ -492,7 +490,7 @@ def pagina_experimentos(parametros: Parametros) -> None:
         return
 
     st.caption(f"Seed {parametros.seed} · k = {parametros.k} · {len(mapa.obstaculos)} obstáculos")
-    if st.button("Executar experimentos", type="primary", icon=":material/play_arrow:"):
+    if st.button("Executar experimentos", type="primary", icon=":material/play_arrow:", key="executar-experimentos"):
         estado.experimentos_solicitados = True
         with st.spinner("Construindo os roadmaps e executando as buscas…"):
             atualizar_experimentos(parametros)
@@ -579,10 +577,12 @@ def main() -> None:
 
     with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
         st.title("PathLab", anchor=False, width="content")
-        pagina = st.segmented_control("Navegação", [SIMULADOR, COMPARACAO, EXPERIMENTOS, SOBRE],
-                                      key="navegacao", selection_mode="single", required=True,
-                                      format_func=lambda opcao: "Sobre" if opcao == SOBRE else opcao,
-                                      label_visibility="collapsed", wrap=True)
+        with st.container(horizontal=True, vertical_alignment="center", width="content"):
+            pagina = st.segmented_control("Navegação", [SIMULADOR, COMPARACAO, EXPERIMENTOS, SOBRE],
+                                          key="navegacao", selection_mode="single", required=True,
+                                          format_func=lambda opcao: "Sobre" if opcao == SOBRE else opcao,
+                                          label_visibility="collapsed", wrap=True)
+            st.button("Tutorial", icon=":material/help:", key="abrir-tutorial", on_click=iniciar_tutorial)
     parametros = painel_controles()
     if pagina == COMPARACAO:
         pagina_comparacao()
@@ -592,6 +592,7 @@ def main() -> None:
         pagina_sobre()
     else:
         pagina_simulador(parametros)
+    exibir_tutorial()
 
 
 if __name__ == "__main__":
