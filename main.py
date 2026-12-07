@@ -208,7 +208,7 @@ def painel_controles() -> Parametros:
     with st.expander("Parâmetros e execução por etapa", icon=":material/tune:", key="parametros-painel"):
         grade = st.grid(4, min_column_width=145, gap="small")
         grade.number_input("Seed", min_value=0, max_value=2**32 - 1, step=1, key="seed",
-                           help="101 é provisória até a definição da seed oficial.")
+                           help=f"A seed oficial do grupo é {config.SEED_PADRAO}.")
         grade.number_input("Obstáculos ao gerar", min_value=0, max_value=40, step=1, key="quantidade")
         grade.number_input("Amostras N", min_value=0, max_value=1000, step=10, key="n")
         grade.number_input("Vizinhos k", min_value=1, max_value=50, step=1, key="k")

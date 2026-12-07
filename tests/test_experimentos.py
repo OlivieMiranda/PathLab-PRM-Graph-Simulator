@@ -10,7 +10,8 @@ from prm import amostrar_pontos, construir_prm
 
 
 def test_experimentos_medem_a_mesma_amostragem_e_metricas_das_buscas(monkeypatch):
-    mapa = gerar_mapa()
+    seed = 101
+    mapa = gerar_mapa(seed=seed)
     grafos = []
 
     def registrar_prm(ambiente, pontos, k):
@@ -20,10 +21,10 @@ def test_experimentos_medem_a_mesma_amostragem_e_metricas_das_buscas(monkeypatch
         return grafo
 
     monkeypatch.setattr("experimentos.construir_prm", registrar_prm)
-    tabela = executar_experimentos(mapa, seed=101, k=5)
+    tabela = executar_experimentos(mapa, seed=seed, k=5)
     assert tabela["n"].tolist() == list(config.AMOSTRAS_EXPERIMENTOS)
     assert tabela["vertices"].tolist() == [52, 102, 202, 502]
-    amostras = amostrar_pontos(mapa, 500, seed=101)
+    amostras = amostrar_pontos(mapa, 500, seed=seed)
     for linha, grafo in zip(tabela.itertuples(), grafos, strict=True):
         assert [grafo.coordenadas(i) for i in grafo.vertices()] == [mapa.inicio, mapa.objetivo, *amostras[:linha.n]]
         assert linha.arestas == grafo.total_arestas()

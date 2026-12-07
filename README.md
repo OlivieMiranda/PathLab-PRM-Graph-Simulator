@@ -15,7 +15,7 @@ O PathLab simula um ambiente cartesiano de 100 × 100 unidades com obstáculos r
 - **Experimentos.** Execute N = 50, 100, 200 e 500 no mesmo ambiente com amostras cumulativas. Consulte a tabela e os gráficos e baixe os resultados em CSV e os parâmetros em JSON.
 - **Imagens.** Exporte em PNG a 240 dpi o mapa de obstáculos, o roadmap, os caminhos encontrados e a comparação das buscas.
 
-A primeira abertura executa a simulação padrão. A **seed 101 é provisória** até a divulgação da seed oficial do grupo. Os demais valores iniciais são S = (5, 5), G = (95, 95), 10 obstáculos com lados de 8 a 20 unidades, N = 100 e k = 5.
+A primeira abertura executa a simulação padrão. A **seed oficial do grupo é 107**. Os demais valores iniciais são S = (5, 5), G = (95, 95), 10 obstáculos com lados de 8 a 20 unidades, N = 100 e k = 5.
 
 ## Instalação e execução
 
@@ -116,6 +116,6 @@ Espaço reservado para capturas do simulador, da comparação das buscas e dos e
 
 ## Roadmap
 
-- Registrar a seed oficial e executar a rodada acadêmica de experimentos.
+- Salvar os resultados da rodada acadêmica de experimentos.
 - Analisar os resultados e preparar o relatório acadêmico.
 - Adicionar animações da exploração e do deslocamento e avaliar publicação online.

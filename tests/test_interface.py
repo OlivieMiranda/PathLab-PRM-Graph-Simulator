@@ -2,6 +2,7 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
+import config
 from mapa import Obstaculo
 
 
@@ -48,7 +49,7 @@ def test_simulador_preserva_mapa_ao_mudar_n_e_invalida_ao_mudar_seed():
     clicar(app, "Gerar mapa")
     assert app.session_state.mapa != mapa_inicial
     clicar(app, "Restaurar configurações padrão")
-    assert app.number_input(key="seed").value == 101
+    assert app.number_input(key="seed").value == config.SEED_PADRAO
     assert app.number_input(key="n").value == 100
     assert app.session_state.navegacao == "Simulador"
     clicar(app, "Executar simulação completa")

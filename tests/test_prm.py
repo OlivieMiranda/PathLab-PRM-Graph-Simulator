@@ -7,7 +7,7 @@ from prm import ID_INICIO, ID_OBJETIVO, amostrar_pontos, construir_prm
 
 
 def test_amostras_reproduziveis_e_cumulativas():
-    mapa = gerar_mapa()
+    mapa = gerar_mapa(seed=101)
     amostras = amostrar_pontos(mapa, 100, seed=101)
     assert amostras == amostrar_pontos(mapa, 100, seed=101)
     assert amostras[:50] == amostrar_pontos(mapa, 50, seed=101)
@@ -17,7 +17,7 @@ def test_amostras_reproduziveis_e_cumulativas():
 
 
 def test_roadmap_conta_extremos_e_tem_apenas_arestas_livres_com_peso_correto():
-    mapa = gerar_mapa()
+    mapa = gerar_mapa(seed=101)
     amostras = amostrar_pontos(mapa, 100, seed=101)
     grafo = construir_prm(mapa, amostras, k=5)
     assert grafo.total_vertices() == 102
