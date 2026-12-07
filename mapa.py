@@ -2,7 +2,7 @@
 
 from bisect import bisect_left
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import ceil, isfinite
 from random import Random
 
@@ -43,6 +43,29 @@ class Mapa:
         return self.contem(a) and self.contem(b) and not any(
             intersecta_retangulo(a, b, obst) for obst in self.obstaculos
         )
+
+    def com_obstaculo(self, indice: int, obstaculo: Obstaculo) -> "Mapa":
+        """Substitui um obstáculo mantendo o retângulo dentro do ambiente."""
+        if not 0 <= indice < len(self.obstaculos):
+            raise ValueError("Selecione um obstáculo do mapa atual.")
+        if not all(isfinite(valor) for valor in (obstaculo.x, obstaculo.y, obstaculo.largura, obstaculo.altura)):
+            raise ValueError("Informe coordenadas e dimensões finitas.")
+        if obstaculo.largura <= 0 or obstaculo.altura <= 0:
+            raise ValueError("A largura e a altura precisam ser positivas.")
+        if not self.contem((obstaculo.x, obstaculo.y)) or not self.contem(
+            (obstaculo.x + obstaculo.largura, obstaculo.y + obstaculo.altura)
+        ):
+            raise ValueError("O obstáculo precisa caber inteiro dentro do mapa.")
+        if obstaculo.contem(self.inicio) or obstaculo.contem(self.objetivo):
+            raise ValueError("O obstáculo precisa deixar livres as posições S e G.")
+        obstaculos = list(self.obstaculos)
+        obstaculos[indice] = obstaculo
+        return replace(self, obstaculos=tuple(obstaculos))
+
+    def sem_obstaculo(self, indice: int) -> "Mapa":
+        if not 0 <= indice < len(self.obstaculos):
+            raise ValueError("Selecione um obstáculo do mapa atual.")
+        return replace(self, obstaculos=self.obstaculos[:indice] + self.obstaculos[indice + 1:])
 
 
 class MapaInvalido(ValueError):

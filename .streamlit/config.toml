@@ -1,14 +1,22 @@
 [theme]
 base = "dark"
-primaryColor = "#45d8f0"
+primaryColor = "#107987"
 backgroundColor = "#0b1422"
 secondaryBackgroundColor = "#142136"
 textColor = "#eaf2fc"
-font = "sans serif"
+borderColor = "#334761"
+font = "sans-serif"
+baseFontSize = 15
+headingFontSizes = ["2.65rem", "1.7rem", "1.18rem", "1rem", "0.9rem", "0.8rem"]
+metricValueFontSize = "1.65rem"
+baseRadius = "0.7rem"
+buttonRadius = "0.5rem"
+showWidgetBorder = true
+paddingTop = "0.5rem"
+paddingBottom = "2rem"
 
-[theme.sidebar]
-backgroundColor = "#0e192a"
-secondaryBackgroundColor = "#17273d"
+[client]
+toolbarMode = "viewer"
 
 [browser]
 gatherUsageStats = false

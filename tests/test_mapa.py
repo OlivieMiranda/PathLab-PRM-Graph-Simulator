@@ -24,6 +24,21 @@ def test_grade_com_pontos_fracionarios_e_barreira_estreita():
     assert not validar_mapa(bloqueado)
 
 
+def test_excluir_obstaculo_preserva_os_demais_e_reabre_passagem():
+    parede = Obstaculo(40, 0, 2, 100)
+    lateral = Obstaculo(35, 65, 4, 5)
+    mapa = Mapa((lateral, parede))
+    assert not validar_mapa(mapa)
+
+    editado = mapa.sem_obstaculo(1)
+    assert editado.obstaculos == (lateral,)
+    assert mapa.obstaculos == (lateral, parede)
+    assert validar_mapa(editado)
+    assert editado.sem_obstaculo(0).obstaculos == ()
+    with pytest.raises(ValueError, match="obstáculo do mapa atual"):
+        editado.sem_obstaculo(-1)
+
+
 @pytest.mark.parametrize("a,b,colide", [
     ((0, 2.5), (5, 2.5), True),
     ((0, 2), (5, 2), True),

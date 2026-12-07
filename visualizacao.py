@@ -3,10 +3,12 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from io import BytesIO
+from typing import Literal
 
 from matplotlib.axes import Axes
 from matplotlib.collections import LineCollection
 from matplotlib.figure import Figure
+from matplotlib.layout_engine import ConstrainedLayoutEngine
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Rectangle
 from matplotlib.ticker import MultipleLocator
@@ -27,6 +29,7 @@ INICIO = "#53dfa4"
 OBJETIVO = "#fb7385"
 BFS = "#4de4fa"
 DFS = "#ffae66"
+DIJKSTRA = "#d5a6ff"
 VISITADOS = "#f8d567"
 
 
@@ -40,6 +43,7 @@ class Camadas:
     bfs: bool = True
     dfs: bool = True
     marcadores: bool = True
+    dijkstra: bool = True
 
 
 def _estilizar_eixo(ax: Axes) -> None:
@@ -59,7 +63,9 @@ def _desenhar_mapa(
     grafo: Grafo | None,
     busca_bfs: ResultadoBusca | None,
     busca_dfs: ResultadoBusca | None,
+    busca_dijkstra: ResultadoBusca | None,
     camadas: Camadas,
+    obstaculos_interativos: bool = False,
 ) -> None:
     _estilizar_eixo(ax)
     ax.set(
@@ -70,11 +76,12 @@ def _desenhar_mapa(
     ax.yaxis.set_major_locator(MultipleLocator(mapa.altura / 10))
     legenda = []
     if camadas.obstaculos and mapa.obstaculos:
-        for obst in mapa.obstaculos:
-            ax.add_patch(Rectangle(
-                (obst.x, obst.y), obst.largura, obst.altura,
-                facecolor=OBSTACULO, edgecolor=CONTORNO, linewidth=0.85, zorder=2,
-            ))
+        if not obstaculos_interativos:
+            for obst in mapa.obstaculos:
+                ax.add_patch(Rectangle(
+                    (obst.x, obst.y), obst.largura, obst.altura,
+                    facecolor=OBSTACULO, edgecolor=CONTORNO, linewidth=0.85, zorder=2,
+                ))
         legenda.append(Patch(facecolor=OBSTACULO, edgecolor=CONTORNO, label="Obstáculos"))
 
     if grafo:
@@ -89,7 +96,7 @@ def _desenhar_mapa(
 
         if camadas.visitados:
             visitados = set()
-            for resultado in (busca_bfs, busca_dfs):
+            for resultado in (busca_bfs, busca_dfs, busca_dijkstra):
                 if resultado:
                     visitados.update(resultado.ordem_visita)
             if visitados:
@@ -98,10 +105,12 @@ def _desenhar_mapa(
                 legenda.append(Line2D([], [], color=VISITADOS, marker="o", markerfacecolor="none", markersize=5,
                                       linestyle="", label="Visitados"))
 
-        for nome, resultado, visivel, cor, estilo, nivel in (
+        caminhos: tuple[tuple[str, ResultadoBusca | None, bool, str, Literal["-", "--", ":"], int], ...] = (
             ("BFS", busca_bfs, camadas.bfs, BFS, "-", 6),
             ("DFS", busca_dfs, camadas.dfs, DFS, "--", 7),
-        ):
+            ("Dijkstra", busca_dijkstra, camadas.dijkstra, DIJKSTRA, ":", 8),
+        )
+        for nome, resultado, visivel, cor, estilo, nivel in caminhos:
             if visivel and resultado and resultado.sucesso:
                 x, y = zip(*(grafo.coordenadas(v) for v in resultado.caminho))
                 ax.plot(x, y, color=cor, linewidth=2.4 if nome == "BFS" else 2,
@@ -138,20 +147,35 @@ def figura_mapa(
     busca_bfs: ResultadoBusca | None = None,
     busca_dfs: ResultadoBusca | None = None,
     camadas: Camadas = Camadas(),
+    *,
+    busca_dijkstra: ResultadoBusca | None = None,
+    obstaculos_interativos: bool = False,
 ) -> Figure:
     figura = Figure(figsize=(7, 6.75), facecolor=FUNDO, layout="constrained")
-    _desenhar_mapa(figura.subplots(), mapa, grafo, busca_bfs, busca_dfs, camadas)
+    _desenhar_mapa(figura.subplots(), mapa, grafo, busca_bfs, busca_dfs, busca_dijkstra, camadas, obstaculos_interativos)
     return figura
 
 
-def figura_comparacao(mapa: Mapa, grafo: Grafo, bfs: ResultadoBusca, dfs: ResultadoBusca) -> Figure:
-    figura = Figure(figsize=(11, 6.2), facecolor=FUNDO, layout="constrained")
-    figura.get_layout_engine().set(w_pad=0.14, h_pad=0.17, wspace=0.04)
-    eixo_bfs, eixo_dfs = figura.subplots(1, 2)
-    eixo_bfs.set_title("BFS · Busca em largura", color=BFS, loc="left", fontsize=12)
-    eixo_dfs.set_title("DFS · Busca em profundidade", color=DFS, loc="left", fontsize=12)
-    _desenhar_mapa(eixo_bfs, mapa, grafo, bfs, None, Camadas(visitados=True))
-    _desenhar_mapa(eixo_dfs, mapa, grafo, None, dfs, Camadas(visitados=True))
+def figura_comparacao(
+    mapa: Mapa,
+    grafo: Grafo,
+    bfs: ResultadoBusca,
+    dfs: ResultadoBusca,
+    *,
+    dijkstra: ResultadoBusca | None = None,
+) -> Figure:
+    largura, quantidade = (11, 2) if dijkstra is None else (15, 3)
+    layout = ConstrainedLayoutEngine(w_pad=0.14, h_pad=0.17, wspace=0.04)
+    figura = Figure(figsize=(largura, 6.2), facecolor=FUNDO, layout=layout)
+    eixos = figura.subplots(1, quantidade)
+    camadas = Camadas(visitados=True)
+    eixos[0].set_title("BFS · Busca em largura", color=BFS, loc="left", fontsize=12)
+    eixos[1].set_title("DFS · Busca em profundidade", color=DFS, loc="left", fontsize=12)
+    _desenhar_mapa(eixos[0], mapa, grafo, bfs, None, None, camadas)
+    _desenhar_mapa(eixos[1], mapa, grafo, None, dfs, None, camadas)
+    if dijkstra is not None:
+        eixos[2].set_title("Dijkstra · Menor distância", color=DIJKSTRA, loc="left", fontsize=12)
+        _desenhar_mapa(eixos[2], mapa, grafo, None, None, dijkstra, camadas)
     return figura
 
 
@@ -162,8 +186,9 @@ def grafico_buscas(titulo: str, valores: Sequence[float | None], unidade: str = 
     ax.set_title(titulo, color=TEXTO, loc="left", fontsize=11, pad=10)
     ax.set_ylabel(unidade, fontsize=9)
     ax.xaxis.grid(False)
-    colunas = ax.bar(("BFS", "DFS"), [0 if valor is None else valor for valor in valores],
-                     color=(BFS, DFS), width=0.48)
+    estilos = (("BFS", BFS), ("DFS", DFS), ("Dijkstra", DIJKSTRA))[:len(valores)]
+    colunas = ax.bar([nome for nome, _ in estilos], [0 if valor is None else valor for valor in valores],
+                     color=[cor for _, cor in estilos], width=0.48)
     ax.set_ylim(0, max((valor or 0 for valor in valores), default=0) * 1.27 or 1)
     ax.bar_label(colunas, ["—" if valor is None else f"{valor:.4g}" for valor in valores],
                  color=TEXTO, fontsize=9, padding=3)
@@ -178,8 +203,10 @@ def grafico_evolucao(
     _estilizar_eixo(ax)
     ax.set_title(titulo, color=TEXTO, loc="left", fontsize=11, pad=12)
     ax.set(xlabel="Amostras (N)", ylabel=unidade, xticks=amostras)
-    for nome, valores, cor in series:
-        ax.plot(amostras, valores, color=cor, marker="o", markersize=4, label=nome)
+    estilos = ("-", "--", ":", "-.")
+    for indice, (nome, valores, cor) in enumerate(series):
+        ax.plot(amostras, valores, color=cor, linestyle=estilos[indice % len(estilos)],
+                marker="o", markersize=4, label=nome)
     if len(series) > 1:
         ax.legend(frameon=False, labelcolor=TEXTO, fontsize=8)
     return figura
