@@ -8,8 +8,10 @@ O PathLab simula um ambiente cartesiano de 100 × 100 unidades com obstáculos r
 
 ## Funcionalidades
 
-- **Simulador.** Configure a seed, os obstáculos, as posições de S e G, o número de amostras N e o número de vizinhos k. Gere e valide o mapa, construa o PRM e execute as buscas por etapa ou em uma simulação completa.
-- **Comparação BFS × DFS.** Examine mapas lado a lado, ordens de visita, sequências dos caminhos, distâncias, tempos e contagens de vértices e arestas.
+- **Tutorial guiado.** Use o botão **Tutorial** no cabeçalho para percorrer os controles em destaque. Avance, volte ou saia do tour a qualquer momento.
+- **Simulador.** Abra o painel recolhível no topo para configurar a seed, a quantidade de obstáculos, as posições de S e G, o número de amostras N e o número de vizinhos k. Gere e valide o mapa, construa o PRM e execute as buscas por etapa ou em uma simulação completa.
+- **Editor de obstáculos.** Clique em um retângulo no mapa e arraste-o para mover. Use as alças dos cantos para redimensionar ou clique em **Excluir obstáculo**. O painel de campos permite ajustes exatos de X, Y, largura e altura. A cada edição, o simulador valida o mapa, recalcula as rotas e atualiza os experimentos já iniciados. Se a edição bloquear a passagem, o mapa continua disponível para novos ajustes.
+- **Comparação de buscas.** Compare BFS, DFS e Dijkstra no mesmo grafo. Examine mapas lado a lado, ordens de visita, sequências dos caminhos, distâncias, tempos e contagens de vértices e arestas.
 - **Experimentos.** Execute N = 50, 100, 200 e 500 no mesmo ambiente com amostras cumulativas. Consulte a tabela e os gráficos e baixe os resultados em CSV e os parâmetros em JSON.
 - **Imagens.** Exporte em PNG a 240 dpi o mapa de obstáculos, o roadmap, os caminhos encontrados e a comparação das buscas.
 
@@ -67,10 +69,12 @@ O projeto usa a biblioteca padrão para os algoritmos e a medição de tempo, St
 ```text
 .
 ├── main.py               # Interface Streamlit e estado da sessão
+├── editor_mapa.py        # Seleção e manipulação direta dos obstáculos
+├── tutorial.py           # Etapas e destaque dos controles no tutorial
 ├── mapa.py               # Obstáculos, colisões e validação em grade
 ├── grafo.py              # Grafo ponderado e listas de adjacência
 ├── prm.py                # Amostragem e montagem do roadmap
-├── buscas.py             # BFS, DFS, caminhos e métricas
+├── buscas.py             # BFS, DFS, Dijkstra, caminhos e métricas
 ├── visualizacao.py       # Mapas, gráficos e imagens PNG
 ├── experimentos.py       # Execuções cumulativas e exportação de parâmetros
 ├── config.py             # Valores padrão
@@ -78,8 +82,6 @@ O projeto usa a biblioteca padrão para os algoritmos e a medição de tempo, St
 ├── .gitignore
 ├── .streamlit/
 │   └── config.toml       # Tema escuro do aplicativo
-├── assets/
-│   └── estilos.css
 ├── resultados/
 │   └── .gitkeep          # Pasta para organizar exportações locais
 ├── docs/
@@ -98,7 +100,7 @@ O projeto usa a biblioteca padrão para os algoritmos e a medição de tempo, St
 1. **Mapa.** Sorteia os obstáculos com a seed informada e testa S → G numa grade auxiliar de uma unidade. O gerador tenta novamente caso a grade não encontre uma rota.
 2. **PRM.** Usa um gerador pseudoaleatório independente para amostrar posições livres. Para cada amostra, S e G, testa os k vizinhos mais próximos e aceita as conexões livres. A interseção geométrica detecta também o contato com as bordas dos obstáculos.
 3. **Grafo.** Guarda os vizinhos numa lista de adjacência própria. Toda aresta é bidirecional e tem como peso a distância euclidiana entre as extremidades.
-4. **Buscas.** A BFS usa uma fila e minimiza o número de arestas do caminho. A DFS usa uma pilha e segue cada ramo em profundidade. As duas exploram vizinhos por ID crescente, trabalham no mesmo grafo e reconstroem o caminho pelos predecessores. A menor distância geométrica depende dos pesos das arestas.
+4. **Buscas.** A BFS usa uma fila e minimiza o número de arestas do caminho. A DFS usa uma pilha e segue cada ramo em profundidade. Dijkstra usa uma fila de prioridade e minimiza a soma dos pesos das arestas. As três buscas trabalham no mesmo grafo e reconstroem o caminho pelos predecessores.
 
 Os algoritmos são implementados manualmente, sem bibliotecas prontas de grafos, buscas ou planejamento de caminhos. A validação por grade aproxima o espaço contínuo e pode descartar passagens estreitas. Um mapa validado pode gerar um PRM desconectado, dependendo das amostras e de k. O modelo considera o robô como um ponto. Veja os critérios de medição e as limitações na [metodologia](docs/metodologia.md).
 
@@ -110,11 +112,10 @@ Oliviê Miranda
 
 ## Capturas de tela
 
-Espaço reservado para capturas do simulador, da comparação BFS × DFS e dos experimentos com a seed oficial.
+Espaço reservado para capturas do simulador, da comparação das buscas e dos experimentos com a seed oficial.
 
 ## Roadmap
 
 - Registrar a seed oficial e executar a rodada acadêmica de experimentos.
 - Analisar os resultados e preparar o relatório acadêmico.
-- Avaliar o desafio opcional de Dijkstra e comparar custo geométrico e número de arestas.
 - Adicionar animações da exploração e do deslocamento e avaliar publicação online.

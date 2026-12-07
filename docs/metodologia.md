@@ -22,17 +22,20 @@ A implementação calcula distâncias e ordena os candidatos para cada vértice.
 
 ## Busca e métricas
 
-As duas buscas usam a mesma instância do grafo, iniciam em S, exploram vizinhos em ordem crescente de ID e terminam ao processar G ou esgotar a fronteira.
+As três buscas usam a mesma instância do grafo, iniciam em S e terminam ao processar G ou esgotar a fronteira. A BFS e a DFS exploram vizinhos em ordem crescente de ID.
 
 - Na **BFS**, um vértice é descoberto quando recebe um predecessor e entra na fila. Ele é visitado quando sai da fila para processamento. Ao parar em G, a fila pode conter vértices descobertos que ficaram fora da ordem de visita.
 - Na **DFS**, a pilha guarda o ramo ativo e a posição da exploração de cada vértice. Cada vizinho novo recebe um predecessor e é visitado imediatamente na entrada do seu ramo. Ao esgotar os vizinhos, a busca volta ao vértice anterior na pilha.
+- Em **Dijkstra**, a fila de prioridade ordena os candidatos pela distância acumulada e usa o ID em caso de empate. Uma melhora de distância atualiza o predecessor e gera uma nova entrada. A busca descarta entradas desatualizadas e registra o vértice como visitado quando retira sua melhor distância da fila.
 
 O caminho é reconstruído encadeando predecessores de G até S e invertendo a sequência. A distância é a soma dos pesos de suas arestas. Em caso de falha, as contagens de vértices e arestas do caminho são zero e a distância fica ausente. Os tempos usam `time.perf_counter()`. A medição da busca inclui a reconstrução e o cálculo da distância. A medição de construção começa com as amostras já disponíveis e termina com o grafo pronto. A renderização fica fora das duas medições.
 
-Em um mesmo grafo, a BFS e a DFS concordam sobre a existência de uma rota, mas podem retornar caminhos diferentes. A BFS minimiza a quantidade de arestas. Uma rota com menos arestas pode ter distância geométrica maior se usar conexões longas.
+Em um mesmo grafo, as três buscas concordam sobre a existência de uma rota e podem retornar caminhos diferentes. A BFS minimiza a quantidade de arestas. Dijkstra minimiza a distância geométrica, que é a soma dos pesos de todas as arestas do caminho. Uma rota com menos arestas pode ter distância geométrica maior se usar conexões longas.
 
 ## Experimentos
 
-Uma rodada reutiliza o mesmo mapa validado, S, G, seed e k. O programa sorteia 500 pontos uma vez, usa os primeiros 50, 100, 200 ou 500 pontos para cada cenário e reconstrói o PRM para cada N, pois inserir amostras muda as listas de vizinhos. A BFS e a DFS medem o mesmo grafo dentro de cada cenário.
+Uma rodada reutiliza o mesmo mapa validado, S, G, seed e k. O programa sorteia 500 pontos uma vez, usa os primeiros 50, 100, 200 ou 500 pontos para cada cenário e reconstrói o PRM para cada N, pois inserir amostras muda as listas de vizinhos. BFS, DFS e Dijkstra medem o mesmo grafo dentro de cada cenário.
 
 O CSV registra as medidas de cada execução com tempos em milissegundos. O JSON registra os parâmetros e os retângulos do mapa usado. A seed reproduz a configuração espacial e a ordem das buscas para a mesma implementação e os mesmos parâmetros. Os tempos podem variar entre execuções e computadores.
+
+Quando o mapa é editado, a seed continua determinando a amostragem do PRM. Os retângulos exportados no JSON registram a geometria ajustada. Se a validação da grade falhar, o mapa editado continua visível e as buscas e os experimentos aguardam um novo ajuste.
